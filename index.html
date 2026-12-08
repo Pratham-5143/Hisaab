@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8f6">
+    <meta name="description" content="Track shared expenses and settle up with your squad using Hisaab.">
+    <title>Hisaab — Split Expenses. Simplify Friendships.</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./css/style.css">
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview" aria-label="Hisaab home">
+          <span class="brand-mark" aria-hidden="true">h</span>
+          <span><strong>hisaab</strong><small>good company, clear accounts</small></span>
+        </a>
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="navigation">
+          <a class="nav-link active" href="#overview"><span aria-hidden="true">⌂</span> Overview</a>
+          <a class="nav-link" href="#members"><span aria-hidden="true">♧</span> Members</a>
+          <a class="nav-link" href="#expenses"><span aria-hidden="true">↗</span> Expenses</a>
+          <a class="nav-link" href="#settlements"><span aria-hidden="true">⇄</span> Settlements</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-note">
+            <span class="note-icon" aria-hidden="true">✳</span>
+            <strong>Good friends.<br>Clear balances.</strong>
+            <p>Keep the money talk simple, so the good times can keep going.</p>
+          </div>
+          <div class="sidebar-footer">MADE FOR YOUR SQUAD <span>·</span> ₹ INR</div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><strong id="active-group-breadcrumb">My squad</strong></div>
+          <div class="topbar-actions">
+            <label class="sr-only" for="group-select">Switch expense group</label>
+            <select id="group-select" class="group-select" aria-label="Switch expense group"></select>
+            <div class="backup-actions" aria-label="Backup data">
+              <button type="button" class="button button-quiet button-small" id="export-backup-button">Export backup</button>
+              <button type="button" class="button button-quiet button-small" id="import-backup-button">Import backup</button>
+              <input id="backup-file-input" type="file" accept=".json,application/json" hidden>
+            </div>
+            <button type="button" class="icon-button" id="theme-toggle" aria-label="Switch to dark theme" title="Toggle theme">☾</button>
+            <button type="button" class="button button-quiet" id="reset-button">Reset data</button>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="page-heading" id="overview">
+            <div>
+              <p class="eyebrow">YOUR SHARED WALLET</p>
+              <h1>Good to see you<span class="heading-dot">.</span></h1>
+              <p class="page-subtitle">A little clarity goes a long way with friends.</p>
+            </div>
+            <div class="heading-date" id="today-label"></div>
+          </section>
+
+          <section class="group-toolbar panel" aria-label="Group management">
+            <div class="group-identity">
+              <span class="group-icon" aria-hidden="true">✳</span>
+              <div><span class="eyebrow">CURRENT GROUP</span><h2 id="active-group-name">My squad</h2></div>
+            </div>
+            <form id="group-create-form" class="inline-form">
+              <label class="sr-only" for="new-group-name">New group name</label>
+              <input id="new-group-name" name="name" maxlength="60" placeholder="Name a new group" required>
+              <button class="button button-primary button-small" type="submit">＋ New group</button>
+            </form>
+            <div class="group-actions">
+              <button type="button" class="text-button" id="rename-group-button">Rename</button>
+              <button type="button" class="text-button text-danger" id="delete-group-button">Delete group</button>
+            </div>
+          </section>
+
+          <section class="summary-grid" aria-label="Group summary">
+            <article class="summary-card">
+              <div class="summary-top"><span>Total group expenses</span><span class="summary-icon icon-mint" aria-hidden="true">₹</span></div>
+              <strong class="summary-value" id="total-expenses">₹0.00</strong>
+              <span class="summary-caption">Across this group</span>
+            </article>
+            <article class="summary-card">
+              <div class="summary-top"><span>Group members</span><span class="summary-icon icon-blue" aria-hidden="true">♧</span></div>
+              <strong class="summary-value" id="total-members">0</strong>
+              <span class="summary-caption">Good people, clear shares</span>
+            </article>
+            <article class="summary-card">
+              <div class="summary-top"><span>Expenses recorded</span><span class="summary-icon icon-peach" aria-hidden="true">↗</span></div>
+              <strong class="summary-value" id="expense-count">0</strong>
+              <span class="summary-caption">A running history</span>
+            </article>
+            <article class="summary-card">
+              <div class="summary-top"><span>Transfers to settle</span><span class="summary-icon icon-lilac" aria-hidden="true">⇄</span></div>
+              <strong class="summary-value" id="settlement-count">0</strong>
+              <span class="summary-caption">Suggested to settle up</span>
+            </article>
+          </section>
+
+          <div class="content-grid">
+            <section class="panel section-panel" id="members">
+              <div class="section-heading">
+                <div><p class="eyebrow">THE PEOPLE</p><h2>Your squad <span class="count-pill" id="member-count-pill">0</span></h2></div>
+              </div>
+              <form id="member-form" class="form-row">
+                <label class="sr-only" for="member-name">Member name</label>
+                <input id="member-name" name="name" maxlength="50" placeholder="Add someone to the group" required>
+                <button class="button button-primary" type="submit">Add member</button>
+              </form>
+              <p class="field-hint">Names are unique within each group.</p>
+              <div id="member-list" class="member-list"></div>
+            </section>
+
+            <section class="panel section-panel expense-entry" id="expense-entry">
+              <div class="section-heading">
+                <div><p class="eyebrow">ADD TO THE TAB</p><h2>New expense</h2></div>
+                <span class="section-mark" aria-hidden="true">↗</span>
+              </div>
+              <form id="expense-form" class="expense-form">
+                <input type="hidden" name="expenseId">
+                <label class="form-field full-field">What was it for?
+                  <input name="title" maxlength="100" placeholder="e.g. Sunday brunch" required>
+                </label>
+                <div class="form-two-col">
+                  <label class="form-field">Amount
+                    <span class="input-prefix"><span>₹</span><input name="amount" inputmode="decimal" placeholder="0.00" required></span>
+                  </label>
+                  <label class="form-field">Category
+                    <select name="category" required>
+                      <option value="Food">Food</option><option value="Travel">Travel</option><option value="Shopping">Shopping</option><option value="Entertainment">Entertainment</option><option value="Rent">Rent</option><option value="Other">Other</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="form-two-col">
+                  <label class="form-field">Paid by
+                    <select name="paidBy" required><option value="">Add members first</option></select>
+                  </label>
+                  <label class="form-field">Date
+                    <input name="date" type="date" required>
+                  </label>
+                </div>
+                <fieldset class="participant-field">
+                  <legend>Split between <span id="participant-count">0 selected</span></legend>
+                  <div class="participant-controls">
+                    <button class="text-button" id="select-all-participants" type="button">Select all</button>
+                    <button class="text-button" id="clear-participants" type="button">Clear</button>
+                  </div>
+                  <div id="participant-list" class="participant-list"></div>
+                </fieldset>
+                <div class="form-actions">
+                  <button class="button button-primary" id="save-expense-button" type="submit">Add expense</button>
+                  <button class="button button-quiet is-hidden" id="cancel-edit-button" type="button">Cancel edit</button>
+                </div>
+                <p class="field-hint">Any leftover paise go one by one in the displayed member order.</p>
+              </form>
+            </section>
+          </div>
+
+          <section class="panel section-panel history-panel" id="expenses">
+            <div class="section-heading history-heading">
+              <div><p class="eyebrow">THE PAPER TRAIL</p><h2>Expense history</h2></div>
+              <div class="history-tools">
+                <label class="sr-only" for="expense-search">Search expenses</label>
+                <input id="expense-search" class="search-input" type="search" placeholder="Search expenses">
+                <label class="sr-only" for="category-filter">Filter by category</label>
+                <select id="category-filter" class="filter-select"><option value="">All categories</option><option>Food</option><option>Travel</option><option>Shopping</option><option>Entertainment</option><option>Rent</option><option>Other</option></select>
+                <label class="sr-only" for="expense-sort">Sort expenses</label>
+                <select id="expense-sort" class="filter-select">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="highest">Highest amount</option>
+                  <option value="lowest">Lowest amount</option>
+                </select>
+                <button type="button" class="button button-quiet button-small" id="export-button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Expense</th><th>Category</th><th>Paid by</th><th>Split with</th><th>Date</th><th class="amount-column">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="expense-table-body"></tbody>
+              </table>
+            </div>
+            <div id="expense-empty" class="empty-state"><span class="empty-art" aria-hidden="true">↗</span><strong>No expenses just yet</strong><p>Add your first shared expense and the math takes care of itself.</p></div>
+          </section>
+
+          <section class="panel section-panel category-panel" aria-labelledby="category-chart-heading">
+            <div class="section-heading">
+              <div><p class="eyebrow">WHERE IT GOES</p><h2 id="category-chart-heading">Spending by category</h2></div>
+            </div>
+            <div id="category-chart-empty" class="empty-state"><span class="empty-art" aria-hidden="true">◌</span><strong>No spending to chart</strong><p>Category totals will show here after you add an expense.</p></div>
+            <div id="category-chart-content" class="category-chart-content is-hidden">
+              <div class="donut-wrap">
+                <svg id="category-donut" class="category-donut" viewBox="0 0 120 120" role="img" aria-label="Spending by category chart">
+                  <circle class="donut-track" cx="60" cy="60" r="44"></circle>
+                  <g id="category-donut-segments" transform="rotate(-90 60 60)"></g>
+                </svg>
+                <div class="donut-center"><span>Total spent</span><strong id="category-chart-total">₹0.00</strong></div>
+              </div>
+              <ul id="category-chart-legend" class="category-chart-legend"></ul>
+            </div>
+          </section>
+
+          <div class="content-grid lower-grid">
+            <section class="panel section-panel" id="balances">
+              <div class="section-heading"><div><p class="eyebrow">EVERYONE'S SHARE</p><h2>Balances</h2></div></div>
+              <div id="balance-list" class="balance-list"></div>
+              <div class="balance-total"><span>Group balance check</span><strong id="balance-check">₹0.00</strong></div>
+            </section>
+            <section class="panel section-panel" id="settlements">
+              <div class="section-heading"><div><p class="eyebrow">THE EASY WAY TO SETTLE</p><h2>Suggested transfers</h2></div><button type="button" class="text-button" id="copy-settlements-button">Copy</button></div>
+              <p class="section-description">A straightforward greedy match to clear everyone’s balance in no more than N − 1 transfers.</p>
+              <div id="settlement-list" class="settlement-list"></div>
+              <div class="settlement-footnote">These suggestions simplify the group debt; they are not a claim of the absolute fewest possible transfers.</div>
+            </section>
+          </div>
+
+          <section class="demo-banner">
+            <div><span class="demo-spark" aria-hidden="true">✳</span><div><strong>Want to see Hisaab in action?</strong><p>Load a sample trip into a new group. Your existing groups stay untouched.</p></div></div>
+            <button type="button" class="button button-outline" id="demo-button">Load demo group</button>
+          </section>
+
+          <footer class="page-footer"><span>Hisaab <span class="footer-dot">·</span> Split Expenses. Simplify Friendships.</span><span>Your data stays in this browser.</span></footer>
+        </div>
+      </main>
+    </div>
+    <dialog id="app-dialog" class="app-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+      <form id="custom-dialog-form" class="dialog-card" novalidate>
+        <span class="dialog-mark" aria-hidden="true">✳</span>
+        <h2 id="dialog-title">Confirm action</h2>
+        <p id="dialog-description"></p>
+        <label id="dialog-input-label" class="form-field dialog-input-field is-hidden" for="dialog-input">
+          <span id="dialog-input-label-text">Name</span>
+          <input id="dialog-input" name="value" maxlength="60" autocomplete="off">
+        </label>
+        <p id="dialog-error" class="dialog-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" class="button button-quiet" id="dialog-cancel-button">Cancel</button>
+          <button type="submit" class="button button-primary" id="dialog-confirm-button">Confirm</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>
